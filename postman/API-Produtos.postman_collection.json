@@ -8,7 +8,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://minha-api-produtos.onrender.com",
+      "value": "https://api-produtos-rbil.onrender.com",
       "type": "string"
     },
     {
