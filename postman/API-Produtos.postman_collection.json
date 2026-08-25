@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "API-Produtos",
+    "description": "Plano de testes da API RESTful de Produtos (Node.js + Express) publicada no Render.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b1e2c3d4-1111-4a2b-9c3d-api-produtos-0001"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://minha-api-produtos.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "produtoCriadoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - GET /produtos - Consultar todos os produtos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Resposta deve ser um array\", function () {",
+              "    const dados = pm.response.json();",
+              "    pm.expect(dados).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Array deve conter pelo menos 5 produtos\", function () {",
+              "    const dados = pm.response.json();",
+              "    pm.expect(dados.length).to.be.at.least(5);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - GET /produtos/:id - Consultar um produto existente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "1"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Produto deve possuir os atributos esperados\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto).to.have.property(\"id\");",
+              "    pm.expect(produto).to.have.property(\"descricao\");",
+              "    pm.expect(produto).to.have.property(\"preco\");",
+              "    pm.expect(produto).to.have.property(\"categoria\");",
+              "    pm.expect(produto).to.have.property(\"estoque\");",
+              "});",
+              "",
+              "pm.test(\"Id retornado deve ser 1\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto.id).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - GET /produtos/:id - Consultar um produto inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "99999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Resposta deve conter mensagem de erro\", function () {",
+              "    const dados = pm.response.json();",
+              "    pm.expect(dados).to.have.property(\"erro\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - POST /produtos - Cadastrar um novo produto",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descricao\": \"Monitor 24 polegadas\",\n  \"preco\": 899.90,\n  \"categoria\": \"Monitores\",\n  \"estoque\": 8\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/produtos",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Produto criado deve possuir id numérico\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto).to.have.property(\"id\");",
+              "    pm.expect(produto.id).to.be.a(\"number\");",
+              "    pm.collectionVariables.set(\"produtoCriadoId\", produto.id);",
+              "});",
+              "",
+              "pm.test(\"Dados enviados devem ser refletidos na resposta\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto.descricao).to.eql(\"Monitor 24 polegadas\");",
+              "    pm.expect(produto.preco).to.eql(899.90);",
+              "    pm.expect(produto.categoria).to.eql(\"Monitores\");",
+              "    pm.expect(produto.estoque).to.eql(8);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - GET /produtos/:id - Consultar o produto recem-cadastrado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{produtoCriadoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "{{produtoCriadoId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Produto retornado deve corresponder ao id criado\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(String(produto.id)).to.eql(pm.collectionVariables.get(\"produtoCriadoId\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - PUT /produtos/:id - Alterar um produto existente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descricao\": \"Monitor LED 24 polegadas\",\n  \"preco\": 849.90,\n  \"categoria\": \"Monitores\",\n  \"estoque\": 12\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{produtoCriadoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "{{produtoCriadoId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Dados devem ter sido atualizados na resposta\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto.descricao).to.eql(\"Monitor LED 24 polegadas\");",
+              "    pm.expect(produto.preco).to.eql(849.90);",
+              "    pm.expect(produto.estoque).to.eql(12);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - GET /produtos/:id - Verificar se a alteracao foi realizada",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{produtoCriadoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "{{produtoCriadoId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Produto deve refletir a alteracao feita no PUT\", function () {",
+              "    const produto = pm.response.json();",
+              "    pm.expect(produto.descricao).to.eql(\"Monitor LED 24 polegadas\");",
+              "    pm.expect(produto.preco).to.eql(849.90);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - PUT /produtos/:id - Tentar alterar um produto inexistente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descricao\": \"Produto Inexistente\",\n  \"preco\": 10.0,\n  \"categoria\": \"Teste\",\n  \"estoque\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/produtos/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "99999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - DELETE /produtos/:id - Excluir um produto existente",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{produtoCriadoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "{{produtoCriadoId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - GET /produtos/:id - Verificar que o produto excluido nao existe mais",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{produtoCriadoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["produtos", "{{produtoCriadoId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status deve ser 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
